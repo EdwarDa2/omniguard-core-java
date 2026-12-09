@@ -138,20 +138,22 @@ Todas las modificaciones a la estructura de la base de datos se versionan median
 
 ---
 
-## 8. Variables de Entorno y Configuración
+## 8. Despliegue en Producción (DigitalOcean) y Variables de Entorno
 
-El archivo `application.yml` parametriza el entorno a través de las siguientes variables:
+El backend `omniguard-core-java` se encuentra desplegado en producción en **DigitalOcean** (`http://165.227.121.157`, detrás del proxy inverso Nginx), donde recibe directamente las peticiones de los clientes web y la telemetría M2M enviada por los ejecutables Windows (`OmniGuard-SOC.exe` y `omniguard-sensor.exe`) a través de `/api/v1/internal/telemetry`.
+
+El archivo `application.yml` y `application-docker.yml` parametrizan el entorno a través de las siguientes variables:
 
 | Variable | Tipo | Descripción |
 | :--- | :--- | :--- |
-| `SPRING_DATASOURCE_URL` | String | URL JDBC de conexión a PostgreSQL (`jdbc:postgresql://localhost:5432/omniguard_db`). |
+| `SPRING_DATASOURCE_URL` | String | URL JDBC de conexión a PostgreSQL en red Docker (`jdbc:postgresql://omniguard-postgres:5432/omniguard`). |
 | `SPRING_DATASOURCE_USERNAME` | String | Usuario de base de datos con permisos sobre esquemas. |
 | `SPRING_DATASOURCE_PASSWORD` | String | Contraseña de base de datos. |
-| `SPRING_DATA_REDIS_HOST` | String | Host del servidor Redis para caché y rate limiting. |
-| `SPRING_DATA_REDIS_PORT` | Entero | Puerto de escucha de Redis (6379). |
+| `SPRING_DATA_REDIS_HOST` | String | Host del servidor Redis en red Docker (`omniguard-redis`). |
+| `SPRING_DATA_REDIS_PORT` | Entero | Puerto de escucha de Redis (`6379`). |
 | `OMNIGUARD_SECURITY_PASETO_SECRET` | String | Clave simétrica de 256 bits codificada en Base64 para cifrado de tokens. |
-| `OMNIGUARD_SECURITY_INTERNAL_TOKEN` | String | Token secreto precompartido para el endpoint `/api/v1/internal/alerts`. |
-| `CORS_ALLOWED_ORIGINS` | String | Orígenes permitidos para peticiones de explorador (ej. `http://localhost:5173`). |
+| `OMNIGUARD_SECURITY_INTERNAL_TOKEN` | String | Token secreto precompartido para ingesta M2M desde los sensores ejecutables (`/api/v1/internal/**`). |
+| `CORS_ALLOWED_ORIGINS` | String | Orígenes permitidos para la consola web desplegada en DigitalOcean (`http://165.227.121.157`, `https://165.227.121.157`). |
 
 ---
 
